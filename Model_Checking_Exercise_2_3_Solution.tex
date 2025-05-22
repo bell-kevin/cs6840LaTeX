@@ -1,0 +1,89 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{enumitem}
+\geometry{margin=1in}
+
+\title{Principles of Model Checking: Exercise 2.3 Solution}
+\author{Your Name}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section*{Exercise 2.3 Solution}
+
+\subsection*{(a) Labeling Traffic Light Transition System}
+
+For each traffic light $A_i$ (where $i \in \{1,2,3\}$), the states are:
+
+\begin{itemize}[noitemsep]
+    \item red
+    \item red/yellow
+    \item green
+    \item yellow
+\end{itemize}
+
+The transitions and their actions are:
+
+\begin{itemize}[noitemsep]
+    \item \texttt{red\_to\_redyellow$_i$}: red $\to$ red/yellow
+    \item \texttt{redyellow\_to\_green$_i$}: red/yellow $\to$ green
+    \item \texttt{green\_to\_yellow$_i$}: green $\to$ yellow
+    \item \texttt{yellow\_to\_red$_i$}: yellow $\to$ red
+\end{itemize}
+
+Each $A_i$ cycles through these states in order, labeled by the corresponding action.
+
+\subsection*{(b) Controller $C$ Transition System}
+
+The controller $C$ issues commands to switch the green signal lamps in this cyclic order: $A_1, A_2, A_3, A_1, \ldots$
+
+Define actions: \texttt{go$_i$} means ``allow $A_i$ to turn green.''
+
+\begin{itemize}[noitemsep]
+    \item \textbf{States:} $C_1$ (A$_1$ green), $C_2$ (A$_2$ green), $C_3$ (A$_3$ green)
+    \item \textbf{Initial state:} $C_1$
+    \item \textbf{Transitions:}
+        \begin{align*}
+        C_1 &\xrightarrow{\texttt{go$_2$}} C_2 \\
+        C_2 &\xrightarrow{\texttt{go$_3$}} C_3 \\
+        C_3 &\xrightarrow{\texttt{go$_1$}} C_1
+        \end{align*}
+\end{itemize}
+
+Each \texttt{go$_i$} action synchronizes with $A_i$ to allow it to turn green.
+
+\subsection*{(c) Outline of $A_1 \parallel A_2 \parallel A_3 \parallel C$}
+
+The global system is the synchronous composition of the three lights and the controller.
+
+\begin{itemize}[noitemsep]
+    \item \textbf{Global state:} $(s_1, s_2, s_3, s_C)$ where $s_i$ is the state of $A_i$ and $s_C$ is the state of $C$.
+    \item \textbf{Synchronization:} Only one $A_i$ can be green at a time, enforced by $C$.
+    \item \textbf{Transitions:} For example,
+        \begin{align*}
+        (s_1, s_2, s_3, C_1) &\xrightarrow{\texttt{go$_2$}} (s_1', s_2', s_3, C_2) \\
+        (s_1, s_2, s_3, C_2) &\xrightarrow{\texttt{go$_3$}} (s_1, s_2', s_3', C_3) \\
+        (s_1, s_2, s_3, C_3) &\xrightarrow{\texttt{go$_1$}} (s_1', s_2, s_3', C_1)
+        \end{align*}
+    where $s_i'$ is the state after $A_i$ completes its green cycle.
+\end{itemize}
+
+\vspace{0.5em}
+\noindent
+\textbf{Summary Table:}
+
+\begin{itemize}[noitemsep]
+    \item (a) Labeled transitions for each $A_i$: red $\to$ red/yellow $\to$ green $\to$ yellow $\to$ red, labeled with appropriate actions.
+    \item (b) Controller $C$ cycles through states $C_1 \to C_2 \to C_3 \to C_1 \ldots$ issuing \texttt{go$_i$} actions.
+    \item (c) System $A_1 \parallel A_2 \parallel A_3 \parallel C$ is a synchronous product with only one green light at a time.
+\end{itemize}
+
+\section*{References}
+\begin{itemize}
+    \item Christel Baier, Joost-Pieter Katoen. \textit{Principles of Model Checking}. MIT Press, 2008.
+\end{itemize}
+
+\end{document}
